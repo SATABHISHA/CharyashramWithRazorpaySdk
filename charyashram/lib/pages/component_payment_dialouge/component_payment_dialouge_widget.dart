@@ -4,6 +4,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
 import '/index.dart';
+import '/payment_details_page/payment_details_page_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 // Removed provider import (unused)
@@ -3391,56 +3392,18 @@ class _ComponentPaymentDialougeWidgetState
                   ),
                   FFButtonWidget(
                     onPressed: () async {
-                      final localContext = context;
-                      _model.apiResultrofOrder = await CashFreePaymentsApiGroup
-                          .razorPayGetOrderCall
-                          .call(
-                        userId: 2,
-                        amount: _model.grandTotal,
-                        description: 'Ishtabhriti Donation Payment',
+                      // Close the dialog first
+                      Navigator.of(context).pop();
+                      
+                      // Navigate to PaymentDetailsPageWidget with Razorpay SDK
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => PaymentDetailsPageWidget(
+                            amount: _model.grandTotal,
+                            description: 'Ishtabhriti Donation Payment',
+                          ),
+                        ),
                       );
-
-                      if ((_model.apiResultrofOrder?.succeeded ?? true)) {
-                        FFAppState().currentOrderId = CashFreePaymentsApiGroup
-                            .razorPayGetOrderCall
-                            .orderid(
-                          (_model.apiResultrofOrder?.jsonBody ?? ''),
-                        )!;
-                        FFAppState().paymentUrl = CashFreePaymentsApiGroup
-                            .razorPayGetOrderCall
-                            .paymenturl(
-                          (_model.apiResultrofOrder?.jsonBody ?? ''),
-                        )!;
-                        safeSetState(() {});
-
-                        if (!mounted) return;
-                        localContext.pushNamed(PaymentCustomWebviewWidget.routeName);
-                      } else {
-                        await showDialog(
-                          context: localContext,
-                          builder: (alertDialogContext) {
-                            return WebViewAware(
-                              child: AlertDialog(
-                                title: const Text('Error Message'),
-                                content: Text(CashFreePaymentsApiGroup
-                                    .razorPayGetOrderCall
-                                    .message(
-                                  (_model.apiResultrofOrder?.jsonBody ?? ''),
-                                )!),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () =>
-                                        Navigator.pop(alertDialogContext),
-                                    child: const Text('Ok'),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        );
-                      }
-
-                      safeSetState(() {});
                     },
                     text: 'Proceed to Pay',
                     options: FFButtonOptions(
